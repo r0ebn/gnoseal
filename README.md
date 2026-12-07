@@ -16,7 +16,7 @@ Built for the **Gnome Tavern Hackathon** (DoraHacks) on the **Onyx testnet**.
 - **Realm (gnoweb):** https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal
 - **Certificate #1 (Valid):** https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/1
 - **Certificate #2 (Revoked, with its on-chain reason):** https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/2
-- **Demo video:** _coming soon — see the submission draft in `notes/SUBMISSION_DRAFT.md`_
+- **Demo video:** https://youtu.be/Bups3HX_QZ0 (96 seconds, Unlisted)
 
 ## How it works
 
