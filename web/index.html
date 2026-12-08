@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GnoSeal — Verifiable onchain certificates on Gno.land</title>
+<meta name="description" content="GnoSeal turns a completion record into state on Gno.land: issued once, checkable by anyone, revocable only by its issuer with the reason on chain. Live on the Onyx testnet.">
+<style>
+  :root{
+    --ink:#17211b; --muted:#52645a; --paper:#f7f8f5; --card:#ffffff;
+    --pine:#123524; --seal:#146c43; --seal-dark:#0e5232; --line:#d7e0d8;
+    --amber-ink:#7a4a00; --amber-bg:#fff3d9; --err:#b3261e; --err-bg:#fdecea;
+    --ok:#0e5232; --ok-bg:#e6f4ec; --code-bg:#10231a; --code-ink:#d9f2e2;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} *{transition:none !important} }
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px 64px}
+  a{color:var(--seal-dark)}
+  a:hover{text-decoration-thickness:2px}
+  :focus-visible{outline:3px solid var(--seal);outline-offset:2px;border-radius:4px}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--pine);color:#fff;padding:10px 16px;z-index:10}
+  .skip:focus{left:0}
+
+  header.hero{
+    background:var(--pine);color:#eef6f0;margin:0 calc(50% - 50vw) 0;padding:44px calc(50vw - 50% + 20px) 40px;
+  }
+  .hero-inner{max-width:1060px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:16px}
+  .sealmark{
+    width:58px;height:58px;flex:0 0 auto;border-radius:50%;
+    background:radial-gradient(circle at 35% 32%, #2e9e68, #146c43 62%, #0e5232);
+    border:3px solid #cfe8d8;display:grid;place-items:center;
+    font-family:Georgia,"Times New Roman",serif;font-size:27px;font-weight:700;color:#fff;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.18);
+  }
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(38px,6vw,56px);line-height:1.05;margin:0}
+  .pitch{font-size:clamp(17px,2.4vw,21px);max-width:44em;margin:14px 0 6px;color:#d8ecdf}
+  .pitch strong{color:#fff}
+  .hero-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .hero-links a{
+    color:#fff;text-decoration:none;border:1.5px solid #7fb99a;border-radius:999px;
+    padding:9px 18px;font-weight:600;background:rgba(255,255,255,.06);transition:background .15s;
+  }
+  .hero-links a:hover{background:rgba(255,255,255,.16)}
+  .hero-links a.primary{background:#fff;color:var(--pine);border-color:#fff}
+  .live-note{margin-top:18px;font-size:14.5px;color:#b9d8c4;overflow-wrap:anywhere}
+  .live-note code{color:#e6f4ec}
+
+  section{margin-top:40px}
+  h2{font-family:Georgia,"Times New Roman",serif;font-size:29px;margin:0 0 6px;color:var(--pine)}
+  .lede{color:var(--muted);max-width:46em;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media (max-width:820px){ .grid{grid-template-columns:1fr} }
+
+  label{display:block;font-weight:650;margin:16px 0 6px}
+  label:first-of-type{margin-top:0}
+  .hint{font-weight:400;color:var(--muted);font-size:14px}
+  input[type="text"],textarea{
+    width:100%;padding:11px 13px;border:1.5px solid #b9c8bd;border-radius:9px;
+    font:inherit;background:#fff;color:var(--ink);
+  }
+  input.mono,textarea.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14.5px}
+  textarea{resize:vertical;min-height:76px}
+  [aria-invalid="true"]{border-color:var(--err)}
+  .counter{font-size:13px;color:var(--muted);text-align:right;margin-top:4px}
+  .counter.over{color:var(--err);font-weight:700}
+  .error{display:none;background:var(--err-bg);color:var(--err);border-radius:9px;padding:10px 13px;margin-top:14px;font-size:14.5px}
+  .error.show{display:block}
+  .status{display:none;border-radius:9px;padding:10px 13px;margin-top:14px;font-size:14.5px;word-break:break-word}
+  .status.show{display:block}
+  .status.ok{background:var(--ok-bg);color:var(--ok)}
+  .status.info{background:#eef3ee;color:var(--ink)}
+  .status.bad{background:var(--err-bg);color:var(--err)}
+
+  .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+  button{
+    font:inherit;font-weight:650;border-radius:999px;padding:11px 22px;cursor:pointer;
+    border:1.5px solid var(--seal);background:var(--seal);color:#fff;transition:background .15s;
+  }
+  button:hover{background:var(--seal-dark)}
+  button.secondary{background:#fff;color:var(--seal-dark)}
+  button.secondary:hover{background:var(--ok-bg)}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  .wallet-note{font-size:14px;color:var(--muted)}
+
+  .cmd{margin-top:18px}
+  .cmd-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
+  .cmd-head span{font-weight:650;font-size:14.5px}
+  .cmd-head button{padding:6px 14px;font-size:13.5px}
+  pre{
+    margin:0;background:var(--code-bg);color:var(--code-ink);border-radius:10px;
+    padding:14px 16px;overflow-x:auto;font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    white-space:pre-wrap;word-break:break-all;
+  }
+
+  .quicklinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .quicklinks a{
+    text-decoration:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;
+    padding:8px 16px;font-weight:600;color:var(--pine);
+  }
+  .quicklinks a:hover{border-color:var(--seal)}
+  .tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 10px;vertical-align:2px;margin-left:6px}
+  .tag.valid{background:var(--ok-bg);color:var(--ok)}
+  .tag.revoked{background:var(--amber-bg);color:var(--amber-ink)}
+  .constructed{margin-top:14px;font-size:14.5px;color:var(--muted);word-break:break-all}
+  .constructed a{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  @media (max-width:820px){ .steps{grid-template-columns:1fr} }
+  .step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .step .num{
+    width:36px;height:36px;border-radius:50%;background:var(--seal);color:#fff;
+    display:grid;place-items:center;font-weight:750;margin-bottom:12px;
+  }
+  .step h3{margin:0 0 6px;font-size:18px;color:var(--pine)}
+  .step p{margin:0;color:var(--muted)}
+  .facts{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px}
+  .facts ul{margin:8px 0 0;padding-left:20px}
+  .facts li{margin:5px 0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+  footer{margin-top:48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
+</style>
+</head>
+<body>
+<a class="skip" href="#verify">Skip to verify</a>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="brand">
+      <div class="sealmark" aria-hidden="true">G</div>
+      <h1>GnoSeal</h1>
+    </div>
+    <p class="pitch"><strong>Verifiable onchain certificates on Gno.land</strong> — issued once, checkable by anyone, forever. A completion record as chain state, not a PDF nobody can verify.</p>
+    <nav class="hero-links" aria-label="Project links">
+      <a class="primary" href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal">Live realm on Onyx</a>
+      <a href="https://github.com/r0ebn/gnoseal">GitHub repo</a>
+      <a href="https://youtu.be/Bups3HX_QZ0">Demo video (96s)</a>
+    </nav>
+    <p class="live-note">Realm <code>gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal</code> · Onyx testnet (<code>onyx-1</code>) · Built for the Gnome Tavern Hackathon</p>
+  </div>
+</header>
+
+<div class="wrap">
+<main>
+
+  <section id="verify" aria-labelledby="verify-h">
+    <h2 id="verify-h">Verify a certificate</h2>
+    <p class="lede">No account, no permission, no trusting a screenshot. Enter a certificate ID or a recipient address and this page opens the exact public gnoweb page, generated by the realm itself.</p>
+    <div class="card">
+      <form id="verify-form" novalidate>
+        <label for="verify-input">Certificate ID or recipient address
+          <span class="hint">— for example <code>3</code> or a <code>g1…</code> address (40 characters)</span>
+        </label>
+        <input class="mono" type="text" id="verify-input" name="verify" autocomplete="off" spellcheck="false"
+               placeholder="3  or  g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px" aria-describedby="verify-error">
+        <div class="error" id="verify-error" role="alert"></div>
+        <div class="btnrow">
+          <button type="submit">Open on gnoweb</button>
+        </div>
+        <p class="constructed" id="verify-constructed" hidden>Opens: <a id="verify-link" href="#" target="_blank" rel="noopener"></a></p>
+      </form>
+      <div class="quicklinks" aria-label="Example certificates">
+        <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/1" target="_blank" rel="noopener">Certificate #1<span class="tag valid">Valid</span></a>
+        <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/2" target="_blank" rel="noopener">Certificate #2<span class="tag revoked">Revoked</span></a>
+        <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/3" target="_blank" rel="noopener">Certificate #3, the demo<span class="tag valid">Valid</span></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section id="issue" aria-labelledby="issue-h">
+      <h2 id="issue-h">Issue a certificate</h2>
+      <p class="lede">One call to <code>CreateCertificate</code>. The realm records you as issuer, the recipient, and the block height. Certificates are non-transferable by design.</p>
+      <div class="card">
+        <form id="issue-form" novalidate>
+          <label for="issue-recipient">Recipient address <span class="hint">(g1…, 40 characters)</span></label>
+          <input class="mono" type="text" id="issue-recipient" autocomplete="off" spellcheck="false" placeholder="g1…">
+          <label for="issue-title">Title <span class="hint">(required, max 120 bytes)</span></label>
+          <input type="text" id="issue-title" placeholder="Gnome Tavern Hackathon Builder">
+          <div class="counter" id="issue-title-count">0 / 120 bytes</div>
+          <label for="issue-note">Note <span class="hint">(optional, max 560 bytes)</span></label>
+          <textarea id="issue-note" placeholder="What was completed, and any context a verifier should see."></textarea>
+          <div class="counter" id="issue-note-count">0 / 560 bytes</div>
+          <div class="error" id="issue-error" role="alert"></div>
+          <div class="btnrow">
+            <button type="submit" id="issue-adena">Issue with Adena</button>
+            <span class="wallet-note" id="issue-wallet-note"></span>
+          </div>
+          <div class="status" id="issue-status" aria-live="polite"></div>
+        </form>
+        <div class="cmd">
+          <div class="cmd-head">
+            <span>No Adena? Run the same call with gnokey</span>
+            <button type="button" class="secondary" data-copy="issue-cmd">Copy</button>
+          </div>
+          <pre id="issue-cmd"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="revoke" aria-labelledby="revoke-h">
+      <h2 id="revoke-h">Revoke a certificate</h2>
+      <p class="lede">Only the original issuer can revoke, only once, and the reason is written on chain next to the record. Nothing is deleted or edited; the history stays honest.</p>
+      <div class="card">
+        <form id="revoke-form" novalidate>
+          <label for="revoke-id">Certificate ID</label>
+          <input class="mono" type="text" id="revoke-id" inputmode="numeric" autocomplete="off" placeholder="2">
+          <label for="revoke-reason">Reason <span class="hint">(required, max 280 bytes, stored on chain)</span></label>
+          <textarea id="revoke-reason" placeholder="Why is this certificate being revoked?"></textarea>
+          <div class="counter" id="revoke-reason-count">0 / 280 bytes</div>
+          <div class="error" id="revoke-error" role="alert"></div>
+          <div class="btnrow">
+            <button type="submit" id="revoke-adena">Revoke with Adena</button>
+            <span class="wallet-note" id="revoke-wallet-note"></span>
+          </div>
+          <div class="status" id="revoke-status" aria-live="polite"></div>
+        </form>
+        <div class="cmd">
+          <div class="cmd-head">
+            <span>No Adena? Run the same call with gnokey</span>
+            <button type="button" class="secondary" data-copy="revoke-cmd">Copy</button>
+          </div>
+          <pre id="revoke-cmd"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section id="how" aria-labelledby="how-h">
+    <h2 id="how-h">How it works</h2>
+    <p class="lede">Pure realm state plus Render pages. No off-chain backend, no database, no server to trust.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="num" aria-hidden="true">1</div>
+        <h3>Issue</h3>
+        <p>An issuer — a hackathon, a course, an event, a bounty program — calls <code>CreateCertificate</code> with a recipient address, a title, and a note. The realm stores it with a sequential ID and the issuance block height.</p>
+      </div>
+      <div class="step">
+        <div class="num" aria-hidden="true">2</div>
+        <h3>Verify</h3>
+        <p>Anyone opens the certificate page or the recipient's collection page on gnoweb and checks the record. Nothing to log into, nothing to trust.</p>
+      </div>
+      <div class="step">
+        <div class="num" aria-hidden="true">3</div>
+        <h3>Revoke, if needed</h3>
+        <p>If a certificate was issued in error, only its original issuer can revoke it, and the reason is written on chain. The record stays visible instead of silently disappearing.</p>
+      </div>
+    </div>
+    <div class="facts">
+      <strong>Live state on the Onyx testnet</strong>
+      <ul>
+        <li>3 certificates issued so far. <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/1">#1 “Gnome Tavern Hackathon Builder”</a> is Valid, issued at block 1448264.</li>
+        <li><a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/2">#2</a> was an accidental duplicate and is Revoked, with its reason written on chain — the revoke feature demonstrating itself.</li>
+        <li><a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/3">#3 “GnoSeal Demo Certificate”</a> was issued live for the demo video and is Valid.</li>
+        <li>14/14 realm tests passing, lint and format clean. Testnet only; the deployer key holds testnet GNOT only.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+<footer>
+  GnoSeal is a Gno realm: the code that decides what a certificate means is the same code anyone can read on chain, and the pages that display it are generated by that code.
+  This page is a static helper — verification opens gnoweb, and issuing or revoking signs with your own Adena wallet or your own gnokey. Nothing here holds keys or talks to a server.
+</footer>
+</div>
+
+<script>
+"use strict";
+/* GnoSeal static helper. Pure logic is exposed on window.GnoSeal so it can be
+   tested headlessly; DOM wiring runs only when the elements exist. */
+(function () {
+  var REALM_PATH = "gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal";
+  var GNOWEB_BASE = "https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal";
+  var CHAIN_ID = "onyx-1";
+  var RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
+  var LIMITS = { title: 120, note: 560, reason: 280 };
+  /* Bech32 data charset; a g1 address is 40 chars total. This checks shape
+     only — the realm itself validates the checksum on chain. */
+  var ADDRESS_RE = /^g1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{38}$/;
+
+  function byteLength(s) {
+    return new TextEncoder().encode(String(s)).length;
+  }
+  function isValidAddress(s) {
+    return typeof s === "string" && ADDRESS_RE.test(s.trim());
+  }
+  function parseCertId(s) {
+    if (typeof s !== "string") return null;
+    var t = s.trim();
+    if (!/^[0-9]+$/.test(t)) return null;
+    var n = Number(t);
+    if (!Number.isSafeInteger(n) || n < 1) return null;
+    return n;
+  }
+  function certUrl(id) { return GNOWEB_BASE + ":cert/" + id; }
+  function addrUrl(address) { return GNOWEB_BASE + ":addr/" + address.trim(); }
+
+  function validateVerify(raw) {
+    var t = String(raw || "").trim();
+    if (!t) return { ok: false, error: "Enter a certificate ID or a recipient address." };
+    var id = parseCertId(t);
+    if (id !== null) return { ok: true, kind: "cert", id: id, url: certUrl(id) };
+    if (isValidAddress(t)) return { ok: true, kind: "addr", address: t, url: addrUrl(t) };
+    if (/^[0-9]+$/.test(t)) return { ok: false, error: "Certificate IDs start at 1. Enter a positive whole number, or a g1 address." };
+    return { ok: false, error: "That is neither a certificate ID nor a g1 address (40 characters, starting with g1)." };
+  }
+
+  function validateIssue(recipient, title, note) {
+    recipient = String(recipient || "").trim();
+    title = String(title || "");
+    note = String(note || "");
+    if (!isValidAddress(recipient)) return { ok: false, field: "recipient", error: "Recipient must be a g1 address (40 characters). The realm validates the checksum on chain." };
+    if (!title.trim()) return { ok: false, field: "title", error: "Title is required. The realm rejects an empty title." };
+    if (byteLength(title) > LIMITS.title) return { ok: false, field: "title", error: "Title is " + byteLength(title) + " bytes; the realm limit is " + LIMITS.title + " bytes." };
+    if (byteLength(note) > LIMITS.note) return { ok: false, field: "note", error: "Note is " + byteLength(note) + " bytes; the realm limit is " + LIMITS.note + " bytes." };
+    return { ok: true, recipient: recipient, title: title, note: note };
+  }
+
+  function validateRevoke(idRaw, reason) {
+    var id = parseCertId(String(idRaw || ""));
+    reason = String(reason || "");
+    if (id === null) return { ok: false, field: "id", error: "Certificate ID must be a positive whole number." };
+    if (!reason.trim()) return { ok: false, field: "reason", error: "A reason is required. It is written on chain next to the record." };
+    if (byteLength(reason) > LIMITS.reason) return { ok: false, field: "reason", error: "Reason is " + byteLength(reason) + " bytes; the realm limit is " + LIMITS.reason + " bytes." };
+    return { ok: true, id: id, reason: reason };
+  }
+
+  function shellQuote(s) {
+    return "'" + String(s).replace(/'/g, "'\\''") + "'";
+  }
+  function gnokeyCommand(func, args) {
+    var lines = [
+      "gnokey maketx call \\",
+      "  -pkgpath " + shellQuote(REALM_PATH) + " \\",
+      "  -func " + shellQuote(func) + " \\"
+    ];
+    args.forEach(function (a) { lines.push("  -args " + shellQuote(a) + " \\"); });
+    lines.push("  -gas-fee 10000ugnot -gas-wanted 10000000 \\");
+    lines.push("  -chainid " + CHAIN_ID + " -remote " + RPC_URL + " \\");
+    lines.push("  <your-key-name>");
+    return lines.join("\n");
+  }
+  function gnokeyIssueCommand(recipient, title, note) {
+    return gnokeyCommand("CreateCertificate", [recipient, title, note]);
+  }
+  function gnokeyRevokeCommand(id, reason) {
+    return gnokeyCommand("RevokeCertificate", [String(id), reason]);
+  }
+
+  /* Adena DoContract message, per docs.adena.app "Sign & Send a Transaction":
+     type "/vm.m_call", value { caller, send, pkg_path, func, args }. */
+  function buildMsgCall(caller, func, args) {
+    return {
+      messages: [{
+        type: "/vm.m_call",
+        value: { caller: caller, send: "", pkg_path: REALM_PATH, func: func, args: args.map(String) }
+      }],
+      memo: "",
+      networkInfo: { chainId: CHAIN_ID, rpcUrl: RPC_URL }
+    };
+  }
+
+  var api = {
+    REALM_PATH: REALM_PATH, GNOWEB_BASE: GNOWEB_BASE, CHAIN_ID: CHAIN_ID, RPC_URL: RPC_URL,
+    LIMITS: LIMITS, byteLength: byteLength, isValidAddress: isValidAddress,
+    parseCertId: parseCertId, certUrl: certUrl, addrUrl: addrUrl,
+    validateVerify: validateVerify, validateIssue: validateIssue, validateRevoke: validateRevoke,
+    shellQuote: shellQuote, gnokeyIssueCommand: gnokeyIssueCommand,
+    gnokeyRevokeCommand: gnokeyRevokeCommand, buildMsgCall: buildMsgCall
+  };
+  if (typeof window !== "undefined") window.GnoSeal = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+
+  /* ---------- DOM wiring (browser only) ---------- */
+  if (typeof document === "undefined") return;
+  function $(id) { return document.getElementById(id); }
+  if (!$("verify-form")) return;
+
+  function showError(id, msg) {
+    var el = $(id);
+    el.textContent = msg || "";
+    el.classList.toggle("show", !!msg);
+  }
+  function showStatus(id, msg, kind) {
+    var el = $(id);
+    el.textContent = msg || "";
+    el.className = "status" + (msg ? " show " + (kind || "info") : "");
+  }
+  function bindCounter(inputId, counterId, limit) {
+    var input = $(inputId), counter = $(counterId);
+    function update() {
+      var n = byteLength(input.value);
+      counter.textContent = n + " / " + limit + " bytes";
+      counter.classList.toggle("over", n > limit);
+    }
+    input.addEventListener("input", update);
+    update();
+  }
+  bindCounter("issue-title", "issue-title-count", LIMITS.title);
+  bindCounter("issue-note", "issue-note-count", LIMITS.note);
+  bindCounter("revoke-reason", "revoke-reason-count", LIMITS.reason);
+
+  /* Verify */
+  var verifyInput = $("verify-input");
+  function refreshVerifyLink() {
+    var r = validateVerify(verifyInput.value);
+    var box = $("verify-constructed"), link = $("verify-link");
+    if (r.ok) { link.href = r.url; link.textContent = r.url; box.hidden = false; }
+    else { box.hidden = true; }
+    return r;
+  }
+  verifyInput.addEventListener("input", function () { showError("verify-error", ""); refreshVerifyLink(); });
+  $("verify-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var r = refreshVerifyLink();
+    if (!r.ok) { showError("verify-error", r.error); verifyInput.setAttribute("aria-invalid", "true"); verifyInput.focus(); return; }
+    verifyInput.removeAttribute("aria-invalid");
+    window.open(r.url, "_blank", "noopener");
+  });
+
+  /* Live gnokey commands */
+  function refreshIssueCmd() {
+    $("issue-cmd").textContent = gnokeyIssueCommand(
+      $("issue-recipient").value.trim() || "<recipient-g1-address>",
+      $("issue-title").value || "<title>",
+      $("issue-note").value || "<note>");
+  }
+  function refreshRevokeCmd() {
+    $("revoke-cmd").textContent = gnokeyRevokeCommand(
+      $("revoke-id").value.trim() || "<id>",
+      $("revoke-reason").value || "<reason>");
+  }
+  ["issue-recipient", "issue-title", "issue-note"].forEach(function (id) {
+    $(id).addEventListener("input", function () { showError("issue-error", ""); refreshIssueCmd(); });
+  });
+  ["revoke-id", "revoke-reason"].forEach(function (id) {
+    $(id).addEventListener("input", function () { showError("revoke-error", ""); refreshRevokeCmd(); });
+  });
+  refreshIssueCmd(); refreshRevokeCmd();
+
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var text = $(btn.getAttribute("data-copy")).textContent;
+      function done() { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1600); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+      } else { fallback(); }
+      function fallback() {
+        var ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) { /* user can select manually */ }
+        document.body.removeChild(ta);
+      }
+    });
+  });
+
+  /* Adena */
+  function adenaPresent() { return typeof window !== "undefined" && !!window.adena; }
+  function refreshWalletNotes() {
+    var msg = adenaPresent()
+      ? "Adena detected. You will approve in the wallet; it signs on Onyx (" + CHAIN_ID + ")."
+      : "Adena not detected in this browser. Install it, or use the gnokey command below — both make the same call.";
+    $("issue-wallet-note").textContent = msg;
+    $("revoke-wallet-note").textContent = msg;
+  }
+  refreshWalletNotes();
+  window.addEventListener("load", refreshWalletNotes);
+
+  function adenaCall(func, args, statusId, button) {
+    if (!adenaPresent()) {
+      showStatus(statusId, "Adena is not installed in this browser, so nothing was sent. Use the gnokey command below, or install Adena and reload this page.", "bad");
+      return Promise.resolve();
+    }
+    button.disabled = true;
+    showStatus(statusId, "Waiting for Adena… approve the connection and the transaction in the wallet.", "info");
+    var adena = window.adena;
+    return adena.AddEstablish("GnoSeal")
+      .then(function (res) {
+        /* ALREADY_CONNECTED (4001) is fine; other failures stop here. */
+        if (res && res.status === "failure" && res.type !== "ALREADY_CONNECTED") {
+          throw new Error(res.message || ("Connection failed (" + res.type + ")."));
+        }
+        return adena.GetAccount();
+      })
+      .then(function (res) {
+        if (!res || res.status !== "success" || !res.data || !res.data.address) {
+          throw new Error((res && res.message) || "Could not read the Adena account. Is the wallet unlocked?");
+        }
+        return adena.DoContract(buildMsgCall(res.data.address, func, args));
+      })
+      .then(function (res) {
+        if (res && res.status === "success") {
+          var hash = res.data && res.data.hash ? " Tx hash: " + res.data.hash : "";
+          var height = res.data && res.data.height ? " Block: " + res.data.height + "." : "";
+          showStatus(statusId, "Transaction sent and confirmed by Adena." + height + hash +
+            " Check the result on the realm page: " + GNOWEB_BASE, "ok");
+        } else {
+          showStatus(statusId, "Adena did not send the transaction: " +
+            ((res && res.message) || "unknown response") +
+            " Nothing was changed on chain. You can retry, or use the gnokey command below.", "bad");
+        }
+      })
+      .catch(function (err) {
+        showStatus(statusId, "Adena call failed: " + (err && err.message ? err.message : String(err)) +
+          " Nothing was sent from this page. The gnokey command below makes the same call.", "bad");
+      })
+      .then(function () { button.disabled = false; });
+  }
+
+  $("issue-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var r = validateIssue($("issue-recipient").value, $("issue-title").value, $("issue-note").value);
+    if (!r.ok) {
+      showError("issue-error", r.error);
+      var field = { recipient: "issue-recipient", title: "issue-title", note: "issue-note" }[r.field];
+      if (field) { $(field).setAttribute("aria-invalid", "true"); $(field).focus(); }
+      return;
+    }
+    ["issue-recipient", "issue-title", "issue-note"].forEach(function (id) { $(id).removeAttribute("aria-invalid"); });
+    showError("issue-error", "");
+    adenaCall("CreateCertificate", [r.recipient, r.title, r.note], "issue-status", $("issue-adena"));
+  });
+
+  $("revoke-form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var r = validateRevoke($("revoke-id").value, $("revoke-reason").value);
+    if (!r.ok) {
+      showError("revoke-error", r.error);
+      var field = { id: "revoke-id", reason: "revoke-reason" }[r.field];
+      if (field) { $(field).setAttribute("aria-invalid", "true"); $(field).focus(); }
+      return;
+    }
+    ["revoke-id", "revoke-reason"].forEach(function (id) { $(id).removeAttribute("aria-invalid"); });
+    showError("revoke-error", "");
+    adenaCall("RevokeCertificate", [String(r.id), r.reason], "revoke-status", $("revoke-adena"));
+  });
+})();
+</script>
+</body>
+</html>
