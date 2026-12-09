@@ -1,3 +1,5 @@
+<p align="center"><img src="web/seal-logo.svg" width="160" alt="Seal logo: a deep green wax seal with a gold checkmark"></p>
+
 # Seal
 
 **Verifiable onchain certificates on Gno.land — issued once, checkable by anyone, forever.**
