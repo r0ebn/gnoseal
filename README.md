@@ -17,7 +17,7 @@ Built for the **Gnome Tavern Hackathon** (DoraHacks) on the **Onyx testnet**.
 - **Certificate #1 (Valid):** https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/1
 - **Certificate #2 (Revoked, with its on-chain reason):** https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/2
 - **Demo video:** https://youtu.be/Bups3HX_QZ0 (96 seconds, Unlisted)
-- **Web frontend:** [`web/index.html`](web/index.html) — one static page to verify a certificate by ID or address, and to issue or revoke via the Adena wallet or a ready-to-run gnokey command. Open it as a local file or serve it statically; no build step, no backend.
+- **Web frontend (live):** https://r0ebn.github.io/gnoseal/web/ — one static page ([`web/index.html`](web/index.html)) to verify a certificate by ID or address, and to issue or revoke via the Adena wallet or a ready-to-run gnokey command. No build step, no backend.
 
 ## How it works
 
