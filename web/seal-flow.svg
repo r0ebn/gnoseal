@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-label="How Seal works: an issuer calls CreateCertificate, the realm stores the record on Gno.land, anyone verifies it on the public page, and only the issuer can revoke it with the reason on chain.">
+  <title>How Seal works</title>
+  <defs>
+    <linearGradient id="panel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#176b43"/>
+      <stop offset="100%" stop-color="#0c4a2c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d98c"/>
+      <stop offset="55%" stop-color="#d4af37"/>
+      <stop offset="100%" stop-color="#b8912a"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d4af37"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="380" rx="24" fill="url(#panel)"/>
+  <text x="600" y="56" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="bold" fill="#f7ead0">How Seal works</text>
+  <text x="600" y="88" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#b9d8c4">A completion record as chain state on Gno.land mainnet. No backend, no database, nothing to trust.</text>
+
+  <!-- Step boxes -->
+  <g font-family="Helvetica, Arial, sans-serif">
+    <g>
+      <rect x="40" y="130" width="250" height="180" rx="16" fill="#0a3d24" stroke="#d4af37" stroke-width="2"/>
+      <circle cx="165" cy="168" r="20" fill="url(#gold)"/>
+      <text x="165" y="176" text-anchor="middle" font-size="20" font-weight="bold" fill="#0c4a2c">1</text>
+      <text x="165" y="218" text-anchor="middle" font-size="20" font-weight="bold" fill="#f7ead0">Issuer issues</text>
+      <text x="165" y="246" text-anchor="middle" font-size="15" fill="#b9d8c4">One call:</text>
+      <text x="165" y="268" text-anchor="middle" font-size="15" font-family="'Courier New', monospace" fill="#f2d98c">CreateCertificate</text>
+      <text x="165" y="292" text-anchor="middle" font-size="15" fill="#b9d8c4">recipient, title, note</text>
+    </g>
+    <g>
+      <rect x="340" y="130" width="250" height="180" rx="16" fill="#0a3d24" stroke="#d4af37" stroke-width="2"/>
+      <circle cx="465" cy="168" r="20" fill="url(#gold)"/>
+      <text x="465" y="176" text-anchor="middle" font-size="20" font-weight="bold" fill="#0c4a2c">2</text>
+      <text x="465" y="218" text-anchor="middle" font-size="20" font-weight="bold" fill="#f7ead0">Realm stores it</text>
+      <text x="465" y="246" text-anchor="middle" font-size="15" fill="#b9d8c4">Sequential ID, issuer,</text>
+      <text x="465" y="268" text-anchor="middle" font-size="15" fill="#b9d8c4">recipient, block height,</text>
+      <text x="465" y="292" text-anchor="middle" font-size="15" fill="#b9d8c4">kept as realm state</text>
+    </g>
+    <g>
+      <rect x="640" y="130" width="250" height="180" rx="16" fill="#0a3d24" stroke="#d4af37" stroke-width="2"/>
+      <circle cx="765" cy="168" r="20" fill="url(#gold)"/>
+      <text x="765" y="176" text-anchor="middle" font-size="20" font-weight="bold" fill="#0c4a2c">3</text>
+      <text x="765" y="218" text-anchor="middle" font-size="20" font-weight="bold" fill="#f7ead0">Anyone verifies</text>
+      <text x="765" y="246" text-anchor="middle" font-size="15" fill="#b9d8c4">Public Render page,</text>
+      <text x="765" y="268" text-anchor="middle" font-size="15" fill="#b9d8c4">no account, no permission,</text>
+      <text x="765" y="292" text-anchor="middle" font-size="15" fill="#b9d8c4">no trusting a screenshot</text>
+    </g>
+    <g>
+      <rect x="940" y="130" width="220" height="180" rx="16" fill="#0a3d24" stroke="#d4af37" stroke-width="2" stroke-dasharray="7 5"/>
+      <circle cx="1050" cy="168" r="20" fill="url(#gold)"/>
+      <text x="1050" y="176" text-anchor="middle" font-size="20" font-weight="bold" fill="#0c4a2c">4</text>
+      <text x="1050" y="218" text-anchor="middle" font-size="20" font-weight="bold" fill="#f7ead0">Honest revoke</text>
+      <text x="1050" y="246" text-anchor="middle" font-size="15" fill="#b9d8c4">Only the issuer, once,</text>
+      <text x="1050" y="268" text-anchor="middle" font-size="15" fill="#b9d8c4">reason written on chain.</text>
+      <text x="1050" y="292" text-anchor="middle" font-size="15" fill="#b9d8c4">Never deleted or edited</text>
+    </g>
+  </g>
+
+  <!-- Arrows -->
+  <line x1="296" y1="220" x2="334" y2="220" stroke="#d4af37" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="596" y1="220" x2="634" y2="220" stroke="#d4af37" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="896" y1="220" x2="934" y2="220" stroke="#d4af37" stroke-width="3" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+
+  <text x="600" y="350" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="16" fill="#f2d98c">Non-transferable by design. A completion record is not an asset.</text>
+</svg>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seal — Verifiable onchain certificates on Gno.land</title>
-<meta name="description" content="Seal turns a completion record into state on Gno.land: issued once, checkable by anyone, revocable only by its issuer with the reason on chain. Live on the Onyx testnet.">
+<meta name="description" content="Seal turns a completion record into state on Gno.land: issued once, checkable by anyone, revocable only by its issuer with the reason on chain. Live on Gno.land mainnet.">
 <link rel="icon" type="image/svg+xml" href="seal-logo.svg">
 <style>
   :root{
@@ -137,11 +137,11 @@
     </div>
     <p class="pitch"><strong>Verifiable onchain certificates on Gno.land</strong> — issued once, checkable by anyone, forever. A completion record as chain state, not a PDF nobody can verify.</p>
     <nav class="hero-links" aria-label="Project links">
-      <a class="primary" href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal">Live realm on Onyx</a>
+      <a class="primary" href="https://gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal">Live realm on mainnet</a>
       <a href="https://github.com/r0ebn/gnoseal">GitHub repo</a>
       <a href="https://youtu.be/Bups3HX_QZ0">Demo video (96s)</a>
     </nav>
-    <p class="live-note">Realm <code>gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal</code> · Onyx testnet (<code>onyx-1</code>) · Built for the Gnome Tavern Hackathon</p>
+    <p class="live-note">Realm <code>gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal</code> · Gno.land mainnet (<code>gnoland-1</code>) · Built for the Gnome Tavern Hackathon</p>
   </div>
 </header>
 
@@ -154,10 +154,10 @@
     <div class="card">
       <form id="verify-form" novalidate>
         <label for="verify-input">Certificate ID or recipient address
-          <span class="hint">— for example <code>3</code> or a <code>g1…</code> address (40 characters)</span>
+          <span class="hint">— for example <code>1</code> or a <code>g1…</code> address (40 characters)</span>
         </label>
         <input class="mono" type="text" id="verify-input" name="verify" autocomplete="off" spellcheck="false"
-               placeholder="3  or  g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px" aria-describedby="verify-error">
+               placeholder="1  or  g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px" aria-describedby="verify-error">
         <div class="error" id="verify-error" role="alert"></div>
         <div class="btnrow">
           <button type="submit">Open on gnoweb</button>
@@ -165,9 +165,9 @@
         <p class="constructed" id="verify-constructed" hidden>Opens: <a id="verify-link" href="#" target="_blank" rel="noopener"></a></p>
       </form>
       <div class="quicklinks" aria-label="Example certificates">
-        <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/1" target="_blank" rel="noopener">Certificate #1<span class="tag valid">Valid</span></a>
-        <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/2" target="_blank" rel="noopener">Certificate #2<span class="tag revoked">Revoked</span></a>
-        <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/3" target="_blank" rel="noopener">Certificate #3, the demo<span class="tag valid">Valid</span></a>
+        <a href="https://gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/1" target="_blank" rel="noopener">Mainnet certificate #1<span class="tag valid">Valid</span></a>
+        <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/2" target="_blank" rel="noopener">Testnet #2, revoked with reason<span class="tag revoked">Revoked</span></a>
+        <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/3" target="_blank" rel="noopener">Testnet #3, the demo<span class="tag valid">Valid</span></a>
       </div>
     </div>
   </section>
@@ -252,12 +252,12 @@
       </div>
     </div>
     <div class="facts">
-      <strong>Live state on the Onyx testnet</strong>
+      <strong>Live on Gno.land mainnet</strong>
       <ul>
-        <li>3 certificates issued so far. <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/1">#1 “Gnome Tavern Hackathon Builder”</a> is Valid, issued at block 1448264.</li>
-        <li><a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/2">#2</a> was an accidental duplicate and is Revoked, with its reason written on chain — the revoke feature demonstrating itself.</li>
-        <li><a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/3">#3 “GnoSeal Demo Certificate”</a> was issued live for the demo video and is Valid.</li>
-        <li>14/14 realm tests passing, lint and format clean. Testnet only; the deployer key holds testnet GNOT only.</li>
+        <li>Deployed 17 Dec 2026 at block 2350277, same key and same realm path as testnet. <a href="https://gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/1">Mainnet certificate #1 “Gnome Tavern Hackathon Builder”</a> is Valid, issued at block 2356607.</li>
+        <li>Testnet archive (Onyx): <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/1">#1</a> Valid, <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/2">#2</a> an accidental duplicate, Revoked with its reason written on chain — the revoke feature demonstrating itself — and <a href="https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal:cert/3">#3</a> issued live for the demo video.</li>
+        <li>14/14 realm tests passing, lint and format clean. No admin functions: issuance is permissionless, revocation belongs to each certificate's issuer.</li>
+        <li>Honest status: live on mainnet, seeking its first organizer adoption. The certificates so far are our own.</li>
       </ul>
     </div>
   </section>
@@ -275,9 +275,9 @@
    tested headlessly; DOM wiring runs only when the elements exist. */
 (function () {
   var REALM_PATH = "gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal";
-  var GNOWEB_BASE = "https://onyx.testnets.gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal";
-  var CHAIN_ID = "onyx-1";
-  var RPC_URL = "https://rpc.onyx.testnets.gno.land:443";
+  var GNOWEB_BASE = "https://gno.land/r/g1vh79rcwdqd7m0dlt00slwa4lppwmn6fpytd9px/gnoseal";
+  var CHAIN_ID = "gnoland-1";
+  var RPC_URL = "https://rpc.gno.land:443";
   var LIMITS = { title: 120, note: 560, reason: 280 };
   /* Bech32 data charset; a g1 address is 40 chars total. This checks shape
      only — the realm itself validates the checksum on chain. */
@@ -463,7 +463,7 @@
   function adenaPresent() { return typeof window !== "undefined" && !!window.adena; }
   function refreshWalletNotes() {
     var msg = adenaPresent()
-      ? "Adena detected. You will approve in the wallet; it signs on Onyx (" + CHAIN_ID + ")."
+      ? "Adena detected. You will approve in the wallet; it signs on Gno.land mainnet (" + CHAIN_ID + ")."
       : "Adena not detected in this browser. Install it, or use the gnokey command below — both make the same call.";
     $("issue-wallet-note").textContent = msg;
     $("revoke-wallet-note").textContent = msg;
