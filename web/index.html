@@ -30,7 +30,7 @@ a{color:var(--gold-soft)}
 .skip{position:absolute;left:-999px;top:0;background:var(--gold);color:var(--pine-950);padding:.5rem 1rem;z-index:9}
 .skip:focus{left:0}
 /* top bar */
-header{display:flex;align-items:center;gap:.9rem;padding:.65rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+header{display:flex;align-items:center;gap:.9rem;width:min(1180px,100%);margin:0 auto;padding:.65rem clamp(1rem,4vw,2.5rem);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
 .brand{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--parchment)}
 .brand img{width:34px;height:34px}
 .brand b{font-family:var(--serif);font-size:1.35rem;letter-spacing:.02em}
@@ -62,6 +62,7 @@ h1 em{color:var(--gold-soft);font-style:italic}
 .btn{border:0;cursor:pointer;font-family:inherit;font-weight:700;font-size:1rem;border-radius:12px;padding:.8rem 1.35rem;background:linear-gradient(180deg,var(--gold-soft),var(--gold));color:var(--pine-950);transition:transform .18s var(--ease),box-shadow .18s var(--ease);box-shadow:0 6px 18px rgba(212,175,55,.22)}
 .btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(212,175,55,.3)}
 .btn:active{transform:translateY(0)}
+.btn.wallet-absent{opacity:.55;filter:saturate(.35);box-shadow:none}
 .btn.ghost{background:transparent;color:var(--gold-soft);border:1px solid var(--line);box-shadow:none;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.7rem;font-size:.85rem;color:var(--mist-dim);align-items:center}
 .chip{border:1px solid rgba(207,227,212,.3);background:transparent;color:var(--mist);border-radius:999px;padding:.22rem .7rem;cursor:pointer;font-family:inherit;font-size:.85rem;transition:border-color .18s,color .18s}
@@ -70,7 +71,7 @@ h1 em{color:var(--gold-soft);font-style:italic}
 .error.show{display:block}
 .constructed{margin-top:.6rem;font-size:.85rem;color:var(--mist-dim);word-break:break-all}
 .constructed a{font-family:var(--mono);font-size:.8rem}
-.trustline{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;margin-top:.9rem;color:var(--mist-dim);font-size:.88rem}
+.trustline{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;margin-top:.9rem;color:var(--mist);font-size:.88rem}
 .trustline span::before{content:"✓ ";color:var(--gold)}
 /* certificate card */
 .cert-wrap{perspective:1200px}
@@ -80,15 +81,15 @@ h1 em{color:var(--gold-soft);font-style:italic}
 .cert::after{content:"";position:absolute;inset:15px;border:1px dotted rgba(160,120,30,.55);border-radius:7px;pointer-events:none}
 .cert .kicker{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:#7a5c14;font-weight:700}
 .valid{background:var(--pine-700);color:#eafff0;border-radius:999px;padding:.18rem .7rem;letter-spacing:.06em}
-.cert h2{font-family:var(--serif);font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.15;margin:.85rem 0 .35rem;color:var(--pine-800)}
-.cert p{color:#3d5546;font-size:.95rem;max-width:26rem}
+.cert h2{font-family:var(--serif);font-size:clamp(1.5rem,2.6vw,2rem);line-height:1.15;margin:.85rem 0 .35rem;color:var(--pine-800);max-width:calc(100% - 5.2rem)}
+.cert p{color:#3d5546;font-size:.95rem;max-width:min(26rem,calc(100% - 5.2rem))}
 .cert dl{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-top:1.05rem;border-top:1px solid rgba(15,77,51,.2);padding-top:.85rem}
 .cert dt{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#7a5c14;font-weight:700}
 .cert dd{font-family:var(--mono);font-size:.92rem;color:var(--pine-800)}
-.cert .sealmark{position:absolute;right:1.35rem;bottom:4.6rem;width:74px;height:74px;opacity:.95;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.cert .sealmark{position:absolute;right:1.5rem;top:3.4rem;width:66px;height:66px;opacity:.95;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
 .cert-link{display:inline-block;margin-top:.95rem;font-weight:700;color:var(--pine-700);text-decoration:none;border-bottom:2px solid var(--gold)}
 .cert-link:hover{color:var(--pine-600)}
-.cert-note{text-align:center;color:var(--mist-dim);font-size:.85rem;margin-top:.65rem}
+.cert-note{text-align:center;color:var(--mist);font-size:.87rem;margin-top:.65rem;text-wrap:balance}
 /* tabs panel */
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .tabs{display:flex;gap:.3rem;padding:.55rem .55rem 0;flex-wrap:wrap}
@@ -121,7 +122,7 @@ h1 em{color:var(--gold-soft);font-style:italic}
 .about-grid p,.about-grid li{color:var(--mist);font-size:.93rem}
 .about-grid ol,.about-grid ul{padding-left:1.15rem;display:grid;gap:.35rem}
 .about-grid b{color:var(--parchment)}
-footer{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;align-items:center;padding:.7rem clamp(1rem,4vw,2.5rem);border-top:1px solid var(--line);font-size:.85rem;color:var(--mist-dim)}
+footer{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;align-items:center;width:min(1180px,100%);margin:0 auto;padding:.7rem clamp(1rem,4vw,2.5rem);border-top:1px solid var(--line);font-size:.85rem;color:var(--mist-dim)}
 footer a{color:var(--mist);text-decoration:none}
 footer a:hover{color:var(--gold-soft)}
 footer .fine{margin-left:auto}
@@ -169,7 +170,7 @@ footer .fine{margin-left:auto}
     <p class="error" id="verify-error" role="alert"></p>
     <p class="constructed" id="verify-constructed" hidden>Opens on gnoweb: <a id="verify-link" href="#" target="_blank" rel="noopener"></a></p>
    </form>
-   <div class="trustline"><span>Non-transferable</span><span>Revocable only by its issuer, reason on chain</span><span>Never deleted or edited</span></div>
+   <div class="trustline"><span>Non-transferable</span><span>Issuer-only revoke, reason on chain</span><span>Never deleted or edited</span></div>
   </div>
   <div class="cert-wrap rise d1">
    <article class="cert" aria-label="Live example certificate">
@@ -493,16 +494,18 @@ footer .fine{margin-left:auto}
   function refreshWalletNotes() {
     var msg = adenaPresent()
       ? "Adena detected. You will approve in the wallet; it signs on Gno.land mainnet (" + CHAIN_ID + ")."
-      : "Adena not detected in this browser. Install it, or use the gnokey command below — both make the same call.";
+      : "Adena not detected in this browser. Install it, or use the gnokey command on this page — both make the same call.";
     $("issue-wallet-note").textContent = msg;
     $("revoke-wallet-note").textContent = msg;
+    $("issue-adena").classList.toggle("wallet-absent", !adenaPresent());
+    $("revoke-adena").classList.toggle("wallet-absent", !adenaPresent());
   }
   refreshWalletNotes();
   window.addEventListener("load", refreshWalletNotes);
 
   function adenaCall(func, args, statusId, button) {
     if (!adenaPresent()) {
-      showStatus(statusId, "Adena is not installed in this browser, so nothing was sent. Use the gnokey command below, or install Adena and reload this page.", "bad");
+      showStatus(statusId, "Adena is not installed in this browser, so nothing was sent. Use the gnokey command on this page, or install Adena and reload this page.", "bad");
       return Promise.resolve();
     }
     button.disabled = true;
@@ -531,12 +534,12 @@ footer .fine{margin-left:auto}
         } else {
           showStatus(statusId, "Adena did not send the transaction: " +
             ((res && res.message) || "unknown response") +
-            " Nothing was changed on chain. You can retry, or use the gnokey command below.", "bad");
+            " Nothing was changed on chain. You can retry, or use the gnokey command on this page.", "bad");
         }
       })
       .catch(function (err) {
         showStatus(statusId, "Adena call failed: " + (err && err.message ? err.message : String(err)) +
-          " Nothing was sent from this page. The gnokey command below makes the same call.", "bad");
+          " Nothing was sent from this page. The gnokey command on this page makes the same call.", "bad");
       })
       .then(function () { button.disabled = false; });
   }
